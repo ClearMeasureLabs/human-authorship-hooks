@@ -5,7 +5,7 @@
 
 # Attribution mailboxes used by AI coding tools.
 # Staff addresses such as jane@anthropic.com are not listed.
-HA_AI_EMAIL_RE='^(noreply@anthropic\.com|claude@anthropic\.com|cursoragent@cursor\.com|copilot@github\.com|noreply@openai\.com|codex@openai\.com|junie@jetbrains\.com|aider@aider\.chat|noreply@aider\.chat|noreply@windsurf\.com|noreply@continue\.dev|openhands@all-hands\.dev|noreply@codebuff\.com|noreply@freebuff\.com|devin@cognition\.ai|gemini@google\.com|jules@google\.com|noreply@sourcegraph\.com|cline@cline\.ai|codex@users\.noreply\.github\.com|vibe@mistral\.ai)$'
+HA_AI_EMAIL_RE='^(noreply@anthropic\.com|claude@anthropic\.com|cursoragent@cursor\.com|noreply@cursor\.com|copilot@github\.com|noreply@openai\.com|codex@openai\.com|junie@jetbrains\.com|aider@aider\.chat|noreply@aider\.chat|noreply@windsurf\.com|noreply@continue\.dev|openhands@all-hands\.dev|noreply@codebuff\.com|noreply@freebuff\.com|devin@cognition\.ai|gemini@google\.com|jules@google\.com|noreply@sourcegraph\.com|cline@cline\.ai|codex@users\.noreply\.github\.com|vibe@mistral\.ai)$'
 
 # GitHub noreply bot / app addresses used by AI agents and Copilot Autofix.
 HA_AI_GH_EMAIL_RE='^([0-9]+\+)?(copilot|copilot-swe-agent|claude|anthropic-claude|anthropic-code-agent|claude-code-action|cursor|openai-codex|chatgpt-codex-connector|codex|gemini-code-assist|google-labs-jules|amazon-q-developer|devin-ai-integration|cline|continue|sourcegraph-cody|jetbrains-ai|coderabbitai|codiumai-pr-agent-pro|github-copilot|github-advanced-security|github-code-quality)(\[bot\])?@users\.noreply\.github\.com$'
@@ -16,7 +16,7 @@ HA_AI_NAME_RE='^(claude code|claude opus.*|claude sonnet.*|claude haiku.*|claude
 
 # Author/committer names that are agent accounts. Bare first names are omitted;
 # those identities match only when the email is an attribution mailbox.
-HA_AI_IDENTITY_NAME_RE='^(cursor agent|copilot|copilot app|copilot-swe-agent\[bot\]|copilot-swe-agent|claude code|claude\[bot\]|anthropic-code-agent\[bot\]|anthropic-code-agent|codex|openai codex|junie|devin ai|jules|google-labs-jules\[bot\]|gemini|gemini code assist|gemini-code-assist\[bot\]|windsurf|amazon q|amazon q developer|github copilot|grok build|mistral vibe)$'
+HA_AI_IDENTITY_NAME_RE='^(cursor|cursor agent|copilot|copilot app|copilot-swe-agent\[bot\]|copilot-swe-agent|claude code|claude\[bot\]|anthropic-code-agent\[bot\]|anthropic-code-agent|codex|openai codex|junie|devin ai|jules|google-labs-jules\[bot\]|gemini|gemini code assist|gemini-code-assist\[bot\]|windsurf|amazon q|amazon q developer|github copilot|grok build|mistral vibe)$'
 
 HA_AI_TOOL_TOKEN_RE='claude|anthropic|copilot|cursor|codex|openai|junie|jetbrains|aider|gemini|jules|windsurf|codeium|amazon q|devin|cline|continue|cody|sourcegraph|openhands|codebuff|freebuff|chatgpt|grok|mistral'
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 - 2026-12-26
+
+- Refuse the Cursor cloud-agent identity `Cursor <noreply@cursor.com>` and strip that co-author trailer.
+
 ## 0.1.1 - 2026-12-26
 
 - Rename the project to `human-authorship-hooks`. The command remains `human-author`.

@@ -18,6 +18,8 @@ Claude Code|claude@anthropic.com
 Claude|noreply@anthropic.com
 anthropic-code-agent[bot]|242468646+Claude@users.noreply.github.com
 Cursor Agent|cursoragent@cursor.com
+Cursor|noreply@cursor.com
+Cursor|cursoragent@cursor.com
 Copilot|223556219+Copilot@users.noreply.github.com
 copilot-swe-agent[bot]|198982749+Copilot@users.noreply.github.com
 EOF
@@ -36,6 +38,7 @@ test_audit_coauthors() {
 	assert_not_contains "audit claude haiku stripped" "$out" "Claude Haiku 4.5"
 	assert_not_contains "audit codex opus email stripped" "$out" "Codex Opus 4.8"
 	assert_not_contains "audit grok build stripped" "$out" "Grok Build"
+	assert_not_contains "audit cursor noreply stripped" "$out" "noreply@cursor.com"
 	assert_not_contains "audit codex openai stripped" "$out" "codex@openai.com"
 	assert_not_contains "audit codex noreply stripped" "$out" "242516109+Codex"
 	assert_not_contains "audit chatgpt connector stripped" "$out" "chatgpt-codex-connector"

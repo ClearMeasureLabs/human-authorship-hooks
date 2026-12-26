@@ -107,8 +107,8 @@ Default `human-author.identityAction=refuse`. Other values:
 The check treats these as AI identities:
 
 - A name ending in ` (aider)`
-- Agent account names such as `Claude Code`, `Cursor Agent`, `Copilot`, `copilot-swe-agent[bot]`, and `anthropic-code-agent[bot]`
-- Known agent emails, including `claude@anthropic.com`, `noreply@anthropic.com`, `cursoragent@cursor.com`, and GitHub noreply addresses for Copilot, Claude, Codex, and other coding-agent bots
+- Agent account names such as `Claude Code`, `Cursor`, `Cursor Agent`, `Copilot`, `copilot-swe-agent[bot]`, and `anthropic-code-agent[bot]`
+- Known agent emails, including `claude@anthropic.com`, `noreply@anthropic.com`, `cursoragent@cursor.com`, `noreply@cursor.com`, and GitHub noreply addresses for Copilot, Claude, Codex, and other coding-agent bots
 - A bare first name such as `Claude` or `Devin` is refused only when the email is one of those attribution mailboxes
 
 Aider can be told not to tag names:
@@ -189,7 +189,7 @@ That replaces stripped attribution with trailers such as `Assisted-by: Claude`. 
 
 Qualified names and bot accounts: Claude Code, Claude Opus/Sonnet/Haiku, Copilot, GitHub Copilot, Copilot App, Copilot Autofix powered by AI, Cursor, Cursor Agent, Grok Build, Codex, Junie, aider, Gemini, Jules, `google-labs-jules[bot]`, `gemini-code-assist[bot]`, `chatgpt-codex-connector[bot]`, `anthropic-code-agent[bot]`, Windsurf, Amazon Q, Devin AI, Mistral Vibe, and similar names in `lib/ha-match.sh`. Bare first names are not matched on their own.
 
-Emails: `noreply@anthropic.com`, `claude@anthropic.com`, `cursoragent@cursor.com`, `copilot@github.com`, `noreply@openai.com`, `codex@openai.com`, `vibe@mistral.ai`, `junie@jetbrains.com`, `aider@aider.chat`, and GitHub noreply addresses for Copilot (`223556219+Copilot@...`, `198982749+Copilot@...`, `175728472+Copilot@...`), Claude (`242468646+Claude@...`), Codex (`242516109+Codex@...`), Devin, Jules, and Copilot Autofix bots `github-advanced-security[bot]` and `github-code-quality[bot]`.
+Emails: `noreply@anthropic.com`, `claude@anthropic.com`, `cursoragent@cursor.com`, `noreply@cursor.com`, `copilot@github.com`, `noreply@openai.com`, `codex@openai.com`, `vibe@mistral.ai`, `junie@jetbrains.com`, `aider@aider.chat`, and GitHub noreply addresses for Copilot (`223556219+Copilot@...`, `198982749+Copilot@...`, `175728472+Copilot@...`), Claude (`242468646+Claude@...`), Codex (`242516109+Codex@...`), Devin, Jules, and Copilot Autofix bots `github-advanced-security[bot]` and `github-code-quality[bot]`.
 
 Add anything new with `human-author.denyName` or `human-author.denyEmail`.
 
