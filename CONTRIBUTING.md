@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping keep commit authorship human.
+`human-authorship-hooks` keeps commit authorship human. The command name is `human-author`.
 
 ## Requirements
 

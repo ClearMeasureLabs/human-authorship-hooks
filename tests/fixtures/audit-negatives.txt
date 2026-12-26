@@ -1,0 +1,8 @@
+Audit negatives
+
+Claude's Gifts to the World
+
+Co-authored-by: Devin Dooley <devin.dooley@example.com>
+Co-authored-by: Devin Wong <devin.wong@example.com>
+Co-authored-by: Smail AIDER <smail.aider@example.com>
+Co-authored-by: Jean-Claude Paquin <jc@example.com>

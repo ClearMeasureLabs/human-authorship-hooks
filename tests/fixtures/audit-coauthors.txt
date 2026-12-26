@@ -1,0 +1,19 @@
+Audit co-authors
+
+Co-authored-by: Copilot <copilot@github.com>
+Co-authored-by: GitHub Copilot <copilot@github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <github-advanced-security[bot]@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <github-code-quality[bot]@users.noreply.github.com>
+Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>
+Co-authored-by: Claude Haiku 4.5 <noreply@anthropic.com>
+Co-authored-by: Codex Opus 4.8 (1M context) <noreply@anthropic.com>
+Co-authored-by: Grok Build <cursoragent@cursor.com>
+Co-authored-by: Codex <codex@openai.com>
+Co-authored-by: <242516109+Codex@users.noreply.github.com>
+Co-authored-by: chatgpt-codex-connector[bot] <199175422+chatgpt-codex-connector[bot]@users.noreply.github.com>
+Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>
+Co-authored-by: Devin AI <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+Co-authored-by: Mistral Vibe <vibe@mistral.ai>
+Co-authored-by: google-labs-jules[bot] <161369871+google-labs-jules[bot]@users.noreply.github.com>

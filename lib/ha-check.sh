@@ -73,7 +73,10 @@ ha_scan_message_file() {
 		if [ "$(ha_cfg_bool stripFooters true)" = "true" ] && ha_is_footer_line "$_ha_cur"; then
 			printf '  footer: %s\n' "$_ha_cur"
 			_ha_found=1
-		elif ha_is_trailer_line "$_ha_cur" && ha_trailer_should_strip "$_ha_cur"; then
+		elif [ "$(ha_cfg_bool stripFooters true)" = "true" ] && ha_is_note_line "$_ha_cur"; then
+			printf '  note: %s\n' "$_ha_cur"
+			_ha_found=1
+		elif ha_is_trailer_line "$_ha_cur" && ha_trailer_should_strip "$(ha_joined_trailer "$_ha_i")"; then
 			printf '  trailer: %s\n' "$_ha_cur"
 			_ha_found=1
 		fi

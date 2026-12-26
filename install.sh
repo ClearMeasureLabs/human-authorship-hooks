@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install human-author hooks. POSIX sh.
+# Install human-authorship-hooks. POSIX sh. The command name is human-author.
 # Never deletes an existing hook: user hooks are moved aside and chained.
 
 set -e

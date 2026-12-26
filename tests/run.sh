@@ -1,5 +1,5 @@
 #!/bin/sh
-# Automated tests for human-author. POSIX sh. No test framework required.
+# Automated tests for human-authorship-hooks. POSIX sh. No test framework required.
 
 ROOT=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
 HA="$ROOT/bin/human-author"
@@ -738,7 +738,13 @@ test_disabled() {
 	rm -rf "$repo"
 }
 
+. "$ROOT/tests/audit.sh"
+
 # Run
+test_audit_authors
+test_audit_coauthors
+test_audit_notes
+test_audit_negatives
 test_fixture_files
 test_claude_trailer
 test_claude_session_and_footer

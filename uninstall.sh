@@ -1,5 +1,5 @@
 #!/bin/sh
-# Uninstall human-author hooks. POSIX sh.
+# Uninstall human-authorship-hooks. POSIX sh. The command name is human-author.
 # Restores backed-up user hooks. Never deletes a hook it did not install.
 
 set -e

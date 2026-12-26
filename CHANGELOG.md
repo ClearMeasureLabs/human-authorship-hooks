@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 - 2026-12-26
+
+- Rename the project to `human-authorship-hooks`. The command remains `human-author`.
+- Detect audited author and co-author identities, including Claude Code, Grok Build, Mistral Vibe, Jules, and Copilot Autofix bots.
+- Strip Copilot message notes and the `Copilot-Session:` trailer.
+- Stop matching bare first names such as Claude and Devin unless the email is an attribution mailbox.
+
 ## 0.1.0 - 2026-12-26
 
 Initial release.
