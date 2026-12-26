@@ -1,0 +1,4 @@
+Handle empty input
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
+Made-with: Cursor

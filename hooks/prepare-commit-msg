@@ -1,0 +1,54 @@
+#!/bin/sh
+# human-author hook
+# prepare-commit-msg runs even when git commit --no-verify is used.
+# It strips AI attribution from the message and refuses AI author identities.
+
+HA_SELF_HOOK=$0
+
+ha_find_libdir() {
+	_ha_here=$(dirname "$0")
+	if [ -f "$_ha_here/../lib/human-author.sh" ]; then
+		CDPATH= cd "$_ha_here/../lib" && pwd
+		return 0
+	fi
+	_ha_common=$(git rev-parse --git-common-dir 2>/dev/null) || _ha_common=
+	if [ -n "$_ha_common" ] && [ -f "$_ha_common/human-author/lib/human-author.sh" ]; then
+		printf '%s\n' "$_ha_common/human-author/lib"
+		return 0
+	fi
+	if [ -n "${HUMAN_AUTHOR_HOME-}" ] && [ -f "$HUMAN_AUTHOR_HOME/lib/human-author.sh" ]; then
+		printf '%s\n' "$HUMAN_AUTHOR_HOME/lib"
+		return 0
+	fi
+	if [ -f "$HOME/.human-author/lib/human-author.sh" ]; then
+		printf '%s\n' "$HOME/.human-author/lib"
+		return 0
+	fi
+	return 1
+}
+
+HA_LIBDIR=$(ha_find_libdir) || {
+	printf 'human-author: cannot find library; reinstall the hooks.\n' >&2
+	exit 1
+}
+. "$HA_LIBDIR/human-author.sh"
+
+# Chain first so an existing hook can edit the message, then we clean up
+# whatever attribution remains.
+ha_chain_hook prepare-commit-msg "$@" || exit $?
+
+ha_enabled || exit 0
+
+if [ -n "${1-}" ] && [ -f "$1" ]; then
+	_ha_out=$(mktemp 2>/dev/null || mktemp -t ha-msg)
+	ha_sanitize_file "$1" "$_ha_out"
+	# Preserve the original file's bytes only when nothing changed, so
+	# unrelated hooks and editors see a stable message.
+	if ! cmp -s "$1" "$_ha_out"; then
+		cat "$_ha_out" > "$1"
+	fi
+	rm -f "$_ha_out"
+fi
+
+ha_enforce_identity || exit 1
+exit 0

@@ -1,0 +1,44 @@
+# Contributing
+
+Thanks for helping keep commit authorship human.
+
+## Requirements
+
+- Git
+- A POSIX shell (`sh`, Git Bash on Windows)
+- No other runtime dependencies
+
+## Tests
+
+From the repository root:
+
+```sh
+sh tests/run.sh
+```
+
+The suite creates temporary repositories. It does not change your global git config, except the global-install test, which isolates `HOME` and `GIT_CONFIG_GLOBAL`.
+
+On Linux, also run the suite with `dash` if it is installed:
+
+```sh
+dash tests/run.sh
+```
+
+## What to preserve
+
+- Human `Co-authored-by:` lines stay.
+- Non-AI bots such as Dependabot stay unless a deny pattern says otherwise.
+- Prose that merely mentions a tool stays.
+- Existing user hooks are backed up and chained, never deleted.
+
+## Adding a tool
+
+1. Add the tool's trailer, footer, or identity to the matchers in `lib/ha-match.sh`.
+2. Add a fixture under `tests/fixtures/` and assertions in `tests/run.sh`.
+3. Document the pattern in `README.md`.
+
+Match the product name or a known attribution address. Do not match a bare substring inside a person's name.
+
+## Pull requests
+
+Keep changes focused. Run the test suite before opening a pull request. This project is not legal advice; do not add legal claims beyond the cited sources in the README.

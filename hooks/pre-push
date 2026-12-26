@@ -1,0 +1,44 @@
+#!/bin/sh
+# human-author hook
+# Optional pre-push check. Honors human-author.checkOnPush (default false).
+
+HA_SELF_HOOK=$0
+
+ha_find_libdir() {
+	_ha_here=$(dirname "$0")
+	if [ -f "$_ha_here/../lib/human-author.sh" ]; then
+		CDPATH= cd "$_ha_here/../lib" && pwd
+		return 0
+	fi
+	_ha_common=$(git rev-parse --git-common-dir 2>/dev/null) || _ha_common=
+	if [ -n "$_ha_common" ] && [ -f "$_ha_common/human-author/lib/human-author.sh" ]; then
+		printf '%s\n' "$_ha_common/human-author/lib"
+		return 0
+	fi
+	if [ -n "${HUMAN_AUTHOR_HOME-}" ] && [ -f "$HUMAN_AUTHOR_HOME/lib/human-author.sh" ]; then
+		printf '%s\n' "$HUMAN_AUTHOR_HOME/lib"
+		return 0
+	fi
+	if [ -f "$HOME/.human-author/lib/human-author.sh" ]; then
+		printf '%s\n' "$HOME/.human-author/lib"
+		return 0
+	fi
+	return 1
+}
+
+HA_LIBDIR=$(ha_find_libdir) || {
+	printf 'human-author: cannot find library; reinstall the hooks.\n' >&2
+	exit 1
+}
+. "$HA_LIBDIR/human-author.sh"
+
+ha_chain_hook pre-push "$@" || exit $?
+
+ha_enabled || exit 0
+
+if [ "$(ha_cfg_bool checkOnPush false)" != "true" ]; then
+	exit 0
+fi
+
+ha_check_pre_push
+exit $?
