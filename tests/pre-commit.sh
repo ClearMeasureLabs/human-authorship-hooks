@@ -59,21 +59,21 @@ export HOME GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM PRE_COMMIT_HOME
 mkdir -p "$HOME"
 unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR
 
-VENV="$WORKDIR/venv"
-"$PY" -m venv "$VENV"
-if [ -x "$VENV/bin/pre-commit" ]; then
-	PRE_COMMIT_BIN="$VENV/bin/pre-commit"
-	PIP="$VENV/bin/pip"
-elif [ -x "$VENV/Scripts/pre-commit.exe" ]; then
-	PRE_COMMIT_BIN="$VENV/Scripts/pre-commit.exe"
-	PIP="$VENV/Scripts/pip.exe"
-else
-	printf 'tests/pre-commit.sh: virtualenv layout was not recognized\n' >&2
-	exit 1
-fi
-"$PIP" install --disable-pip-version-check -q pre-commit
+# Install into a temp directory. A virtualenv is unnecessary, and some
+# Linux images ship Python without ensurepip.
+PYDEPS="$WORKDIR/pydeps"
+"$PY" -m pip install --disable-pip-version-check -q --target "$PYDEPS" pre-commit
+PYTHONPATH="$PYDEPS${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
+PRE_COMMIT_BIN="$WORKDIR/pre-commit"
+cat > "$PRE_COMMIT_BIN" <<EOF
+#!/bin/sh
+exec "$PY" -m pre_commit "\$@"
+EOF
+chmod +x "$PRE_COMMIT_BIN"
 
 REPO_URL=$(ha_native_path "$ROOT")
+REPO_REV=$(git -C "$ROOT" rev-parse HEAD)
 CONSUMER="$WORKDIR/consumer"
 mkdir -p "$CONSUMER"
 cd "$CONSUMER"
@@ -89,7 +89,7 @@ default_install_hook_types:
   - prepare-commit-msg
 repos:
   - repo: $REPO_URL
-    rev: HEAD
+    rev: $REPO_REV
     hooks:
       - id: human-author-commit-msg
       - id: human-author-prepare-commit-msg
@@ -125,6 +125,11 @@ if GIT_AUTHOR_NAME="Cursor Agent" GIT_AUTHOR_EMAIL="cursoragent@cursor.com" \
 	fail "pre-commit refuses AI author identity" "commit succeeded"
 else
 	pass "pre-commit refuses AI author identity"
+	if grep -q "refusing commit" "$WORKDIR/identity.err"; then
+		pass "pre-commit identity refusal explains the rejection"
+	else
+		fail "pre-commit identity refusal explains the rejection" "$(cat "$WORKDIR/identity.err")"
+	fi
 fi
 if git log -1 --format=%s | grep -q "AI author"; then
 	fail "pre-commit leaves no AI-authored commit" "commit was recorded"
