@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env sh
 # human-author hook
 # commit-msg runs after the editor. Skipped by --no-verify; prepare-commit-msg
 # covers that path. Running both keeps a trailer added in the editor from landing.

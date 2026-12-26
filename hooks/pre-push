@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env sh
 # human-author hook
 # Optional pre-push check. Honors human-author.checkOnPush (default false).
 

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env sh
 # human-author hook
 # prepare-commit-msg runs even when git commit --no-verify is used.
 # It strips AI attribution from the message and refuses AI author identities.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 - 2026-12-26
+
+- Use `#!/usr/bin/env sh` on the hook scripts so pre-commit can launch them on Git for Windows.
+
 ## 0.1.5 - 2026-12-26
 
 - Add pre-commit hooks for the `commit-msg` and `prepare-commit-msg` stages.

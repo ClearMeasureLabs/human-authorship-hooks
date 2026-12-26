@@ -786,6 +786,35 @@ ha_test_git_path() {
 	fi
 }
 
+test_hook_shebangs() {
+	# pre-commit on Windows resolves a bare /bin/sh shebang as an absolute
+	# path and fails with "Executable `/bin/sh` not found". /usr/bin/env sh
+	# is resolved on PATH, and Git still runs the hook on Linux, macOS,
+	# and Git for Windows.
+	for hook in hooks/prepare-commit-msg hooks/commit-msg hooks/pre-push; do
+		first=$(sed -n '1p' "$ROOT/$hook")
+		assert_eq "hook shebang is env sh: $hook" "#!/usr/bin/env sh" "$first"
+		case $first in
+			'#!/bin/sh')
+				fail "hook shebang is not bare /bin/sh: $hook" "$first"
+				;;
+			*)
+				pass "hook shebang is not bare /bin/sh: $hook"
+				;;
+		esac
+	done
+
+	repo=$(new_repo)
+	cd "$repo" || return
+	sh "$ROOT/install.sh" --repo >/dev/null
+	for hook in prepare-commit-msg commit-msg pre-push; do
+		first=$(sed -n '1p' ".git/hooks/$hook")
+		assert_eq "installed hook shebang is env sh: $hook" "#!/usr/bin/env sh" "$first"
+	done
+	cd "$ROOT" || return
+	rm -rf "$repo"
+}
+
 test_e2e_global_hookspath_override() {
 	repo=$(new_repo)
 	hooks=$(mktemp -d)
@@ -899,6 +928,7 @@ test_e2e_global_install
 test_e2e_global_chains_repo_hook
 test_disabled
 test_doctor_after_repo_install
+test_hook_shebangs
 test_e2e_global_hookspath_override
 
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
