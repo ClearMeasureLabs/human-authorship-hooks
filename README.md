@@ -51,6 +51,8 @@ git config --local core.hooksPath "$(git rev-parse --git-common-dir)/hooks"
 
 That local setting makes Git use the repository hooks. Global hooks then do not run in this repository unless something chains them.
 
+On Git for Windows, `core.hooksPath` must be a Windows path such as `C:/Users/you/.config/git/hooks`. Git for Windows does not treat a Git Bash path such as `/tmp/hooks` as that directory. `install.sh --global` stores a Windows path.
+
 Check which hooks Git will actually run:
 
 ```sh

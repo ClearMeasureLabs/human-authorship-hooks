@@ -87,9 +87,14 @@ uninstall_global() {
 	_ha_prev=$(git config --global --get human-author.previousHooksPath 2>/dev/null) || _ha_prev=
 	_ha_cur=$(git config --global --get core.hooksPath 2>/dev/null) || _ha_cur=
 	_ha_ours=$HA_PREFIX/hooks
+	if command -v cygpath >/dev/null 2>&1; then
+		_ha_ours_git=$(cygpath -m "$_ha_ours")
+	else
+		_ha_ours_git=$_ha_ours
+	fi
 	# Unset or restore only when core.hooksPath still points at our install.
 	case $_ha_cur in
-		"$_ha_ours"|*"/.human-author/hooks")
+		"$_ha_ours"|"$_ha_ours_git"|*"/.human-author/hooks")
 			if [ -n "$_ha_prev" ]; then
 				git config --global core.hooksPath "$_ha_prev"
 				printf 'Restored core.hooksPath to %s\n' "$_ha_prev"

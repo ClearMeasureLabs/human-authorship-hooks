@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 - 2026-12-26
+
+- Store and read `core.hooksPath` in a form Git for Windows can run, and convert Windows hook paths before chaining or inspecting them.
+
 ## 0.1.3 - 2026-12-26
 
 - Make the test suite hermetic with a temporary `HOME`, `GIT_CONFIG_GLOBAL`, and `GIT_CONFIG_NOSYSTEM`.

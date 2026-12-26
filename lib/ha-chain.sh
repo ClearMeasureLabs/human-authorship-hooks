@@ -12,7 +12,7 @@ ha_hook_is_ours() {
 # Run one hook file if it exists and is not ours. Extra args are passed through.
 # Returns the hook's exit status, or 0 if there is nothing to run.
 ha_run_hook_file() {
-	_ha_hook=$1
+	_ha_hook=$(ha_shell_path "$1")
 	shift
 	[ -n "$_ha_hook" ] || return 0
 	[ -f "$_ha_hook" ] || return 0

@@ -40,7 +40,7 @@ ha_read_hookspath() {
 }
 
 ha_hooks_dir_is_ours() {
-	_ha_dir=$1
+	_ha_dir=$(ha_shell_path "$1")
 	[ -n "$_ha_dir" ] || return 1
 	if [ -f "$_ha_dir/prepare-commit-msg" ] && grep -q 'human-author hook' "$_ha_dir/prepare-commit-msg" 2>/dev/null; then
 		return 0

@@ -775,24 +775,35 @@ test_doctor_after_repo_install() {
 	rm -rf "$repo"
 }
 
+# Git for Windows reads core.hooksPath itself. A Git Bash path such as
+# /tmp/hooks is not the directory native Git will run. Store a mixed
+# Windows path when cygpath is available.
+ha_test_git_path() {
+	if command -v cygpath >/dev/null 2>&1; then
+		cygpath -m "$1"
+	else
+		printf '%s\n' "$1"
+	fi
+}
+
 test_e2e_global_hookspath_override() {
 	repo=$(new_repo)
 	hooks=$(mktemp -d)
 	cfg=$(mktemp)
+	hooks_git=$(ha_test_git_path "$hooks")
 	cat > "$hooks/commit-msg" <<'EOF'
 #!/bin/sh
 echo foreign-global >> "$(git rev-parse --git-dir)/foreign-hook-ran"
 EOF
 	chmod +x "$hooks/commit-msg"
 	cat > "$cfg" <<EOF
-[core]
-	hooksPath = $hooks
 [user]
 	name = Test Human
 	email = human@example.com
 [commit]
 	gpgsign = false
 EOF
+	git config --file "$cfg" core.hooksPath "$hooks_git"
 	out=$(
 		export GIT_CONFIG_GLOBAL="$cfg"
 		cd "$repo" || exit 1
@@ -803,7 +814,7 @@ EOF
 		git add file.txt
 		git commit -q -m "$(printf 'Override\n\nCo-authored-by: Junie <junie@jetbrains.com>\n')"
 		git log -1 --format=%B
-		if [ -f .git/foreign-hook-ran ]; then
+		if [ -f "$(git rev-parse --git-dir)/foreign-hook-ran" ]; then
 			printf '\nFOREIGN_HOOK_RAN\n'
 		fi
 	)
@@ -822,13 +833,18 @@ EOF
 		export HOME="$repo/global-home"
 		sh "$ROOT/install.sh" --global --prefix "$prefix" >/dev/null
 		cd "$repo" || exit 1
+		rm -f "$(git rev-parse --git-dir)/foreign-hook-ran"
 		echo b > file2.txt
 		git add file2.txt
 		git commit -q -m "$(printf 'Chained\n\nCo-authored-by: Junie <junie@jetbrains.com>\n')"
 		git log -1 --format=%B
+		if [ -f "$(git rev-parse --git-dir)/foreign-hook-ran" ]; then
+			printf '\nFOREIGN_HOOK_RAN\n'
+		fi
 		"$HA" doctor || true
 	)
 	assert_not_contains "global install after override strips junie" "$fixed" "junie@jetbrains.com"
+	assert_contains "global install chains the previous Windows or POSIX hooks path" "$fixed" "FOREIGN_HOOK_RAN"
 	assert_contains "doctor reports protected after global install" "$fixed" "status: protected"
 	rm -rf "$repo" "$hooks" "$cfg"
 }

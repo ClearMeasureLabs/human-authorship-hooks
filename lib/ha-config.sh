@@ -1,6 +1,6 @@
 # Config and string helpers for human-author. POSIX sh.
 
-HA_VERSION=0.1.3
+HA_VERSION=0.1.4
 
 ha_in_repo() {
 	git rev-parse --git-dir >/dev/null 2>&1
@@ -69,4 +69,32 @@ ha_strip_cr() {
 # Portable temp dir. Git for Windows, macOS, and Linux all provide mktemp.
 ha_mktemp_dir() {
 	mktemp -d 2>/dev/null || mktemp -d -t human-author
+}
+
+# Path Git for Windows should store in config. Native Git does not treat a
+# Git Bash path such as /tmp/hooks as the MSYS directory of that name.
+ha_git_path() {
+	if command -v cygpath >/dev/null 2>&1; then
+		cygpath -m "$1"
+	else
+		printf '%s\n' "$1"
+	fi
+}
+
+# Path this shell can open. Converts a Windows hooks path back to a form
+# Git Bash can test and execute. Relative paths are left unchanged.
+ha_shell_path() {
+	_ha_sp=$1
+	case $_ha_sp in
+		[A-Za-z]:*|\\\\*|//*)
+			if command -v cygpath >/dev/null 2>&1; then
+				_ha_converted=$(cygpath -u "$_ha_sp" 2>/dev/null) || _ha_converted=
+				if [ -n "$_ha_converted" ]; then
+					printf '%s\n' "$_ha_converted"
+					return 0
+				fi
+			fi
+			;;
+	esac
+	printf '%s\n' "$_ha_sp"
 }
