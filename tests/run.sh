@@ -7,6 +7,23 @@ PASS=0
 FAIL=0
 FAILED_NAMES=
 
+# Keep the suite independent of the caller's git config, including a
+# global core.hooksPath that would bypass repository hooks.
+HA_TEST_ROOT=$(mktemp -d 2>/dev/null || mktemp -d -t human-author-test)
+mkdir -p "$HA_TEST_ROOT/home" "$HA_TEST_ROOT/tmp"
+HOME=$HA_TEST_ROOT/home
+TMPDIR=$HA_TEST_ROOT/tmp
+GIT_CONFIG_GLOBAL=$HOME/.gitconfig
+GIT_CONFIG_NOSYSTEM=1
+XDG_CONFIG_HOME=$HOME/.config
+export HOME TMPDIR GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM XDG_CONFIG_HOME
+unset GIT_CONFIG GIT_CONFIG_PARAMETERS GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR
+git config --global user.name "Test Human"
+git config --global user.email "human@example.com"
+git config --global commit.gpgsign false
+git config --global init.defaultBranch master
+trap 'rm -rf "$HA_TEST_ROOT"' EXIT
+
 pass() {
 	PASS=$((PASS + 1))
 	printf 'ok %s\n' "$1"
@@ -738,6 +755,84 @@ test_disabled() {
 	rm -rf "$repo"
 }
 
+test_doctor_after_repo_install() {
+	repo=$(new_repo)
+	cd "$repo" || return
+	sh "$ROOT/install.sh" --repo >/dev/null
+	if out=$("$HA" doctor 2>&1); then
+		pass "doctor succeeds after repo install"
+	else
+		fail "doctor succeeds after repo install" "$out"
+	fi
+	assert_contains "doctor reports protected" "$out" "status: protected"
+	assert_contains "doctor reports repo hooks installed" "$out" "repository hooks installed: yes"
+	if status_out=$("$HA" status 2>&1); then
+		pass "status succeeds after repo install"
+	else
+		fail "status succeeds after repo install" "$status_out"
+	fi
+	cd "$ROOT" || return
+	rm -rf "$repo"
+}
+
+test_e2e_global_hookspath_override() {
+	repo=$(new_repo)
+	hooks=$(mktemp -d)
+	cfg=$(mktemp)
+	cat > "$hooks/commit-msg" <<'EOF'
+#!/bin/sh
+echo foreign-global >> "$(git rev-parse --git-dir)/foreign-hook-ran"
+EOF
+	chmod +x "$hooks/commit-msg"
+	cat > "$cfg" <<EOF
+[core]
+	hooksPath = $hooks
+[user]
+	name = Test Human
+	email = human@example.com
+[commit]
+	gpgsign = false
+EOF
+	out=$(
+		export GIT_CONFIG_GLOBAL="$cfg"
+		cd "$repo" || exit 1
+		sh "$ROOT/install.sh" --repo 2>&1
+		printf '\n---DOCTOR---\n'
+		"$HA" doctor 2>&1 || true
+		echo a > file.txt
+		git add file.txt
+		git commit -q -m "$(printf 'Override\n\nCo-authored-by: Junie <junie@jetbrains.com>\n')"
+		git log -1 --format=%B
+		if [ -f .git/foreign-hook-ran ]; then
+			printf '\nFOREIGN_HOOK_RAN\n'
+		fi
+	)
+	assert_contains "repo install warns about global hooksPath" "$out" "core.hooksPath is set to"
+	assert_contains "repo install warning names global scope" "$out" "global core.hooksPath"
+	assert_contains "repo install warning offers global install" "$out" "sh install.sh --global"
+	assert_contains "doctor reports repo install bypassed" "$out" "status: repo install is bypassed"
+	assert_contains "global hooksPath leaves junie trailer" "$out" "junie@jetbrains.com"
+	assert_contains "global commit-msg ran instead of repo hooks" "$out" "FOREIGN_HOOK_RAN"
+
+	# The documented global install chains the previous hooks path.
+	fixed=$(
+		export GIT_CONFIG_GLOBAL="$cfg"
+		prefix="$repo/global-home/.human-author"
+		mkdir -p "$repo/global-home"
+		export HOME="$repo/global-home"
+		sh "$ROOT/install.sh" --global --prefix "$prefix" >/dev/null
+		cd "$repo" || exit 1
+		echo b > file2.txt
+		git add file2.txt
+		git commit -q -m "$(printf 'Chained\n\nCo-authored-by: Junie <junie@jetbrains.com>\n')"
+		git log -1 --format=%B
+		"$HA" doctor || true
+	)
+	assert_not_contains "global install after override strips junie" "$fixed" "junie@jetbrains.com"
+	assert_contains "doctor reports protected after global install" "$fixed" "status: protected"
+	rm -rf "$repo" "$hooks" "$cfg"
+}
+
 . "$ROOT/tests/audit.sh"
 
 # Run
@@ -787,6 +882,8 @@ test_e2e_check_mode
 test_e2e_global_install
 test_e2e_global_chains_repo_hook
 test_disabled
+test_doctor_after_repo_install
+test_e2e_global_hookspath_override
 
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 if [ "$FAIL" -ne 0 ]; then

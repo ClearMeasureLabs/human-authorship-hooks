@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 - 2026-12-26
+
+- Make the test suite hermetic with a temporary `HOME`, `GIT_CONFIG_GLOBAL`, and `GIT_CONFIG_NOSYSTEM`.
+- Warn from `install.sh --repo` when a global or system `core.hooksPath` would bypass the repository hooks, and report that state from `human-author doctor` and `human-author status`.
+
 ## 0.1.2 - 2026-12-26
 
 - Refuse the Cursor cloud-agent identity `Cursor <noreply@cursor.com>` and strip that co-author trailer.

@@ -11,3 +11,4 @@ fi
 . "$HA_LIBDIR/ha-identity.sh"
 . "$HA_LIBDIR/ha-check.sh"
 . "$HA_LIBDIR/ha-chain.sh"
+. "$HA_LIBDIR/ha-doctor.sh"

@@ -43,6 +43,23 @@ sh install.sh --global
 
 Global install copies the toolkit to `$HOME/.human-author` and sets `core.hooksPath` to that hooks directory. A previous `core.hooksPath` is remembered and chained. Repository hooks under `.git/hooks` are still chained, so a global install does not hide them.
 
+Git runs hooks from `core.hooksPath` when that is set, and ignores `.git/hooks`. A global or system `core.hooksPath` therefore bypasses a `--repo` install. `install.sh --repo` warns when that happens and prints the fix. Prefer `sh install.sh --global` in that case, because the global install chains the existing hooks directory. The other fix is to point this repository at its own hooks:
+
+```sh
+git config --local core.hooksPath "$(git rev-parse --git-common-dir)/hooks"
+```
+
+That local setting makes Git use the repository hooks. Global hooks then do not run in this repository unless something chains them.
+
+Check which hooks Git will actually run:
+
+```sh
+human-author doctor
+human-author status
+```
+
+`doctor` and `status` report the install, the effective `core.hooksPath` and whether it came from local, global, or system config, and whether a repository install is bypassed.
+
 Uninstall:
 
 ```sh
@@ -205,12 +222,15 @@ Other limits:
 - A one-line commit message is the title paragraph. Git does not treat that line as a trailer block, and neither does this tool.
 - Name matching is deliberately narrow so a human co-author is not removed. A new tool that uses an unknown name and email needs a deny pattern until the built-in list is updated.
 - This tool does not rewrite history that already contains AI attribution. Use `human-author check` to find those commits.
+- A global or system `core.hooksPath` makes Git ignore `.git/hooks`. A repository install does not run until that override is removed, replaced by `install.sh --global`, or superseded by a local `core.hooksPath`. `human-author doctor` reports this.
 
 ## Tests
 
 ```sh
 sh tests/run.sh
 ```
+
+The suite sets `HOME`, `GIT_CONFIG_GLOBAL`, and `GIT_CONFIG_NOSYSTEM` to a temporary directory so a machine-wide `core.hooksPath` cannot change the results.
 
 ## License
 

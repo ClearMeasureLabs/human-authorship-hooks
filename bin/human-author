@@ -39,6 +39,8 @@ Commands:
   check [<rev-list args>]  Scan commits and fail on AI attribution
   check-message <file>     Scan one message file
   identity                 Check the current author/committer identity
+  doctor                   Report hook install and core.hooksPath overrides
+  status                   Same as doctor
   version                  Print the version
   help                     Show this help
 
@@ -84,6 +86,9 @@ case $_ha_cmd in
 		;;
 	identity)
 		ha_check_current_identity
+		;;
+	doctor|status)
+		ha_doctor
 		;;
 	version)
 		printf '%s\n' "$HA_VERSION"

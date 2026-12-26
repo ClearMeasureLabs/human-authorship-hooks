@@ -16,7 +16,7 @@ From the repository root:
 sh tests/run.sh
 ```
 
-The suite creates temporary repositories. It does not change your global git config, except the global-install test, which isolates `HOME` and `GIT_CONFIG_GLOBAL`.
+The suite creates temporary repositories. It sets `HOME`, `GIT_CONFIG_GLOBAL`, and `GIT_CONFIG_NOSYSTEM` to a temporary directory, so it does not read or change your real global git config. One test then sets its own global `core.hooksPath` to confirm that a repository install warns and that `human-author doctor` reports the bypass.
 
 On Linux, also run the suite with `dash` if it is installed:
 

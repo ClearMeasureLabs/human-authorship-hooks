@@ -18,6 +18,9 @@ Usage: sh install.sh [--repo | --global] [--prefix DIR]
 
 Existing hooks are backed up as <hook>.human-author-orig and chained.
 A previous core.hooksPath is remembered and chained, not discarded.
+
+A --repo install warns when a global or system core.hooksPath would
+make Git ignore the repository hooks. Use --global to chain that path.
 EOF
 }
 
@@ -114,6 +117,12 @@ install_repo() {
 	git config --local human-author.installed repo
 	printf 'Installed human-author hooks in %s\n' "$_ha_hooks"
 	printf 'Runtime files are in %s\n' "$_ha_runtime"
+
+	# Git prefers core.hooksPath over .git/hooks. A global or system value
+	# silently skips a repo install unless we say so.
+	. "$HA_SRC/lib/ha-config.sh"
+	. "$HA_SRC/lib/ha-doctor.sh"
+	ha_warn_repo_hookspath_override
 }
 
 install_global() {
