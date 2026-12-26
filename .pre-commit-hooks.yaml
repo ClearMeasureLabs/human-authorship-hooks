@@ -1,0 +1,26 @@
+# Hooks for the pre-commit framework. https://pre-commit.com
+# Install the git hook types that pass the commit message file:
+#   pre-commit install --hook-type commit-msg --hook-type prepare-commit-msg
+
+- id: human-author-commit-msg
+  name: Strip AI attribution from the commit message
+  description: >-
+    Remove AI co-author trailers, attribution footers, and session metadata
+    from the commit message file.
+  entry: hooks/commit-msg
+  language: script
+  stages: [commit-msg]
+  always_run: true
+  pass_filenames: true
+
+- id: human-author-prepare-commit-msg
+  name: Refuse an AI author or committer identity
+  description: >-
+    Refuse the commit when the author or committer identity is an AI tool.
+    Also strips AI attribution, including when git commit --no-verify skips
+    the commit-msg stage.
+  entry: hooks/prepare-commit-msg
+  language: script
+  stages: [prepare-commit-msg]
+  always_run: true
+  pass_filenames: true

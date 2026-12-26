@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5 - 2026-12-26
+
+- Add pre-commit hooks for the `commit-msg` and `prepare-commit-msg` stages.
+- Add a composite GitHub Action that runs `human-author check` over a pull request or push.
+
 ## 0.1.4 - 2026-12-26
 
 - Store and read `core.hooksPath` in a form Git for Windows can run, and convert Windows hook paths before chaining or inspecting them.

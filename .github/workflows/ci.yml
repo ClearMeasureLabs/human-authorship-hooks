@@ -29,3 +29,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y dash
           dash tests/run.sh
+      - name: Test pre-commit hooks
+        run: sh tests/pre-commit.sh
+      - name: Test GitHub Action script
+        run: sh tests/action.sh
+
+  authorship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./

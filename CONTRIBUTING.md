@@ -24,6 +24,13 @@ On Linux, also run the suite with `dash` if it is installed:
 dash tests/run.sh
 ```
 
+The pre-commit integration test needs Python and network access to install `pre-commit` into a temporary virtualenv:
+
+```sh
+sh tests/pre-commit.sh
+sh tests/action.sh
+```
+
 ## What to preserve
 
 - Human `Co-authored-by:` lines stay.

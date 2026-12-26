@@ -1,6 +1,6 @@
 # Config and string helpers for human-author. POSIX sh.
 
-HA_VERSION=0.1.4
+HA_VERSION=0.1.5
 
 ha_in_repo() {
 	git rev-parse --git-dir >/dev/null 2>&1

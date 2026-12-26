@@ -62,6 +62,61 @@ human-author status
 
 `doctor` and `status` report the install, the effective `core.hooksPath` and whether it came from local, global, or system config, and whether a repository install is bypassed.
 
+### pre-commit
+
+Install the [pre-commit](https://pre-commit.com) framework, then add this to `.pre-commit-config.yaml`:
+
+```yaml
+default_install_hook_types:
+  - commit-msg
+  - prepare-commit-msg
+
+repos:
+  - repo: https://github.com/ClearMeasureLabs/human-authorship-hooks
+    rev: v0.1.0
+    hooks:
+      - id: human-author-commit-msg
+      - id: human-author-prepare-commit-msg
+```
+
+```sh
+pre-commit install --hook-type commit-msg --hook-type prepare-commit-msg
+```
+
+`default_install_hook_types` makes a plain `pre-commit install` install those same hook types. `human-author-commit-msg` strips AI trailers. `human-author-prepare-commit-msg` refuses an AI author or committer identity, and it still runs when `git commit --no-verify` skips `commit-msg`. On Windows, run these commands from Git Bash. `pre-commit install` refuses to install while `core.hooksPath` is set.
+
+### GitHub Action
+
+The repository is a composite action. Check the commits in a pull request or a push:
+
+```yaml
+name: Human author
+on:
+  pull_request:
+  push:
+jobs:
+  authorship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ClearMeasureLabs/human-authorship-hooks@v0.1.0
+```
+
+`fetch-depth: 0` is required so the base and head commits are present. A pull request scans `base..head`. A push scans `before..after`.
+
+Optional inputs:
+
+```yaml
+      - uses: ClearMeasureLabs/human-authorship-hooks@v0.1.0
+        with:
+          range: origin/main..HEAD
+          mode: fail
+```
+
+`range` overrides the range chosen from the event. `mode` is `fail` (default) or `warn`. A failing check writes the offending commits to the job log and to the step summary.
+
 Uninstall:
 
 ```sh

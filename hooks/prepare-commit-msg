@@ -34,8 +34,11 @@ HA_LIBDIR=$(ha_find_libdir) || {
 . "$HA_LIBDIR/human-author.sh"
 
 # Chain first so an existing hook can edit the message, then we clean up
-# whatever attribution remains.
-ha_chain_hook prepare-commit-msg "$@" || exit $?
+# whatever attribution remains. pre-commit already ran any legacy hook, and
+# chaining .git/hooks would re-enter the pre-commit shim.
+if [ "${PRE_COMMIT-}" != "1" ]; then
+	ha_chain_hook prepare-commit-msg "$@" || exit $?
+fi
 
 ha_enabled || exit 0
 

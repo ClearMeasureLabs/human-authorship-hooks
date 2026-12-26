@@ -1,0 +1,29 @@
+name: Human author check
+description: Fail when commits record an AI tool as an author, committer, or co-author.
+author: Clear Measure
+
+inputs:
+  range:
+    description: >-
+      Commit range passed to human-author check, for example origin/main..HEAD.
+      When empty, a pull request scans base..head and a push scans before..after.
+    required: false
+    default: ''
+  mode:
+    description: fail stops the job. warn prints the same summary and succeeds.
+    required: false
+    default: fail
+
+runs:
+  using: composite
+  steps:
+    - name: Check commit authorship
+      shell: bash
+      env:
+        HA_RANGE: ${{ inputs.range }}
+        HA_MODE: ${{ inputs.mode }}
+        HA_PR_BASE: ${{ github.event.pull_request.base.sha }}
+        HA_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        HA_PUSH_BEFORE: ${{ github.event.before }}
+        HA_PUSH_AFTER: ${{ github.sha }}
+      run: sh "${{ github.action_path }}/action/check.sh"

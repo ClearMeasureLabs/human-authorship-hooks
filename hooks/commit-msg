@@ -33,7 +33,11 @@ HA_LIBDIR=$(ha_find_libdir) || {
 }
 . "$HA_LIBDIR/human-author.sh"
 
-ha_chain_hook commit-msg "$@" || exit $?
+# pre-commit already ran any legacy hook. Chaining .git/hooks would re-enter
+# the pre-commit shim.
+if [ "${PRE_COMMIT-}" != "1" ]; then
+	ha_chain_hook commit-msg "$@" || exit $?
+fi
 
 ha_enabled || exit 0
 
