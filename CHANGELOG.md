@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 - 2026-12-27
+
+- Fix `human-author doctor` reporting a repository as unprotected when the hooks are installed through pre-commit.
+
 ## 0.1.6 - 2026-12-26
 
 - Use `#!/usr/bin/env sh` on the hook scripts so pre-commit can launch them on Git for Windows.
