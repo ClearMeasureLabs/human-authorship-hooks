@@ -97,6 +97,19 @@ EOF
 
 "$PRE_COMMIT_BIN" install --hook-type commit-msg --hook-type prepare-commit-msg >/dev/null
 
+if doctor_out=$("$ROOT/bin/human-author" doctor 2>&1); then
+	case $doctor_out in
+		*"status: protected (installed via pre-commit)"*)
+			pass "doctor detects hooks installed by pre-commit"
+			;;
+		*)
+			fail "doctor detects hooks installed by pre-commit" "$doctor_out"
+			;;
+	esac
+else
+	fail "doctor detects hooks installed by pre-commit" "$doctor_out"
+fi
+
 echo a > file.txt
 git add file.txt
 git commit -q -m "$(printf 'Strip trailer\n\nCo-authored-by: Claude <noreply@anthropic.com>\n\nCo-authored-by: Copilot <copilot@github.com>\n')"
